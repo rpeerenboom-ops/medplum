@@ -9,6 +9,14 @@ export interface QuantityDisplayProps {
   readonly precision?: number;
 }
 
+// Treat blank values as missing so the timeline never prints a stray number.
+function normalize(quantity: Quantity | undefined): Quantity | undefined {
+  if (!quantity) {
+    return undefined;
+  }
+  return quantity.value !== undefined ? quantity : { ...quantity, value: undefined };
+}
+
 export function QuantityDisplay(props: QuantityDisplayProps): JSX.Element | null {
-  return <>{formatQuantity(props.value, props.precision)}</>;
+  return <>{formatQuantity(normalize(props.value), props.precision)}</>;
 }

@@ -14,7 +14,10 @@ function normalize(quantity: Quantity | undefined): Quantity | undefined {
   if (!quantity) {
     return undefined;
   }
-  return quantity.value ? quantity : { ...quantity, value: undefined };
+  if (quantity.value == null) {
+    return { ...quantity, value: undefined };
+  }
+  return quantity;
 }
 
 export function QuantityDisplay(props: QuantityDisplayProps): JSX.Element | null {

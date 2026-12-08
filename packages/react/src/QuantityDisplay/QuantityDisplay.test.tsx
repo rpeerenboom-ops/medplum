@@ -23,6 +23,11 @@ describe('QuantityDisplay', () => {
     expect(screen.getByText('mg')).toBeInTheDocument();
   });
 
+  test('Renders zero value', () => {
+    render(<QuantityDisplay value={{ value: 0, unit: 'mg' }} />);
+    expect(screen.getByText('0 mg')).toBeInTheDocument();
+  });
+
   test('Missing unit', () => {
     render(<QuantityDisplay value={{ value: 123 }} />);
     expect(screen.getByText('123')).toBeInTheDocument();

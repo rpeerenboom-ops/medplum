@@ -54,24 +54,21 @@ export function extractObservation(input: unknown): Observation {
 }
 
 /**
- * Returns the first identifier matching the configured business system,
- * or the first identifier with a value when system is omitted on the input.
+ * Returns the identifier matching the configured business system.
+ * Other identifier systems (lab accession, filler number, etc.) are ignored
+ * so they cannot drive the upsert key.
  */
 export function getBusinessIdentifier(observation: Observation): Identifier {
-  const identifiers = observation.identifier ?? [];
-  const bySystem = identifiers.find(
+  const bySystem = (observation.identifier ?? []).find(
     (id) => id.system === OBSERVATION_BUSINESS_ID_SYSTEM && id.value
   );
   if (bySystem?.value) {
     return bySystem;
   }
 
-  const anyWithValue = identifiers.find((id) => !!id.value);
-  if (anyWithValue?.value) {
-    return anyWithValue;
-  }
-
-  throw new Error('Observation is missing a business identifier value');
+  throw new Error(
+    `Observation is missing a business identifier for system ${OBSERVATION_BUSINESS_ID_SYSTEM}`
+  );
 }
 
 function identifierSearchQuery(identifier: Identifier): string {

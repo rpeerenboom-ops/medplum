@@ -166,4 +166,18 @@ describe('idempotent-observation-bot (Approach A: search then create/update)', (
       })
     ).rejects.toThrow(/business identifier/i);
   });
+
+  test('rejects Observation that only has a non-business identifier', async () => {
+    const medplum = new MockClient();
+    await expect(
+      handler(medplum, {
+        bot,
+        input: buildObservation({
+          identifier: [{ system: 'https://example.com/synthetic/lab-accession', value: 'SYN-ACC-9' }],
+        }),
+        contentType,
+        secrets,
+      })
+    ).rejects.toThrow(/business identifier/i);
+  });
 });

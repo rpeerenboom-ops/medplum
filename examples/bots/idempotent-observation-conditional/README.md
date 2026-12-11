@@ -1,0 +1,31 @@
+# Idempotent Observation Bot (Approach B: conditionalCreate)
+
+Subscription Bot that writes Observations keyed by a business identifier using FHIR
+**conditional create** (`MedplumClient.createResourceIfNoneExist` → `If-None-Exist`).
+
+## Why this approach
+
+Duplicate subscription deliveries with the same business identifier should not create
+two resources. Conditional create asks the server to create only when no match exists
+for the identifier search query.
+
+## Run tests
+
+From this directory (resolves `@medplum/*` via the monorepo root `node_modules`):
+
+```bash
+npx vitest run
+```
+
+Or from the repo root:
+
+```bash
+npx vitest run --config examples/bots/idempotent-observation-conditional/vite.config.ts examples/bots/idempotent-observation-conditional
+```
+
+## Race-condition limits
+
+- **Sequential retries / redeliveries:** conditional create returns the existing match → one resource (covered by Vitest).
+- **Concurrent races:** two in-flight creates that both observe "no match" can both insert before either commit. FHIR does not require uniqueness from `If-None-Exist` alone.
+- **Mitigations on a real Medplum server:** serializable conditional-create transactions help; for a hard guarantee, add a unique constraint (or search-parameter uniqueness) on the business identifier.
+- **MockClient:** unit tests prove sequential idempotency only; they do not prove concurrent race safety.

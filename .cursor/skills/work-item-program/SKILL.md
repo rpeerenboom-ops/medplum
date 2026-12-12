@@ -1,6 +1,6 @@
 ---
 name: work-item-program
-description: Runs the work-item program for one MP Jira work item by planning the smallest complete unit, implementing that unit test first, and checking the evidence independently. Use when the user names work-item-program or asks to run the work-item program.
+description: Runs the work-item program for one MP Jira work item by launching a separate agent for planning, a separate agent for preflight validation, a separate agent for implementation, and a separate agent for postflight validation. Use when the user names work-item-program or asks to run the work-item program.
 disable-model-invocation: true
 ---
 
@@ -8,28 +8,42 @@ disable-model-invocation: true
 
 Run this program for one work item key in the MP space. If the key is missing, ask for it and stop.
 
-Read these component files before the phase that uses them, and follow their wording:
+You coordinate the program. Do not plan, implement, or validate the work item in this context. Each phase runs on its own agent, with a fresh context.
 
-- [secrets-and-logging.mdc](secrets-and-logging.mdc)
-- [phi-and-test-data.mdc](phi-and-test-data.mdc)
-- [work-item-planner.md](work-item-planner.md)
-- [work-item-implementer.md](work-item-implementer.md)
-- [compliance-validator.md](compliance-validator.md)
+Launch these project agents by name:
 
-Apply the secrets and logging rules and the patient data rules in every phase.
+- `work-item-planner` for Phase 1 planning
+- `compliance-validator` for Phase 1 preflight, and again as a new agent for Phase 3 postflight
+- `work-item-implementer` for Phase 2
 
-Work in `examples/medplum-provider`. If a file tool cannot open a path under `examples/`, read that path with the shell.
+On a surface with `CreateAgent`, launch each phase with `CreateAgent` and `machine: { "type": "same_vm" }`, and tell that worker to follow the matching agent file under `.cursor/agents/`. Use the same machine so later phases see the same working tree, including uncommitted changes. Wait for each launched agent to finish before starting a phase that depends on its result.
 
-If the work item names a branch, inspect that branch when it exists. If the named branch does not exist, say so and inspect the current checkout.
+On a surface with a Task or subagent tool, launch the named project agent through that tool, one agent per phase.
+
+If no independent agent can be launched, stop and report that. Do not do the phase yourself.
+
+Give each launched agent only what that phase needs:
+
+- The work item key
+- The path of its instruction file
+- `.cursor/skills/work-item-program/secrets-and-logging.mdc`
+- `.cursor/skills/work-item-program/phi-and-test-data.mdc`
+- The phase inputs listed below
+
+Do not give the postflight validator the implementer's report, and do not give any phase agent the coordinator's own conclusions.
+
+Work in `examples/medplum-provider`. If a file tool cannot open a path under `examples/`, the launched agent should read that path with the shell.
+
+If the work item names a branch, tell the planner to inspect that branch when it exists. If the named branch does not exist, the planner should say so and inspect the current checkout.
 
 ## Phase 1: Plan
 
-Stay read-only during planning. Do not edit code, create files, or write to Jira.
+Planning stays read-only. The planner and the preflight validator must not edit code, create files, or write to Jira.
 
-1. Follow [work-item-planner.md](work-item-planner.md) for the given key.
-2. Follow [compliance-validator.md](compliance-validator.md) in preflight mode for the proposed unit.
-3. If the planner reports that the work item is already satisfied on main, say so first and stop.
-4. If the work item contradicts the code, or asks for a Jira comment instead of a code change, report that and stop for a decision.
+1. Launch `work-item-planner` with the work item key. Wait for its result.
+2. If the planner reports that the work item is already satisfied on main, say so first and stop.
+3. If the work item contradicts the code, or asks for a Jira comment instead of a code change, report that and stop for a decision.
+4. Launch a new `compliance-validator` agent in preflight mode. Give it the proposed unit from the planner result, and not a request to implement anything. Wait for its findings.
 5. Present the planner result and the preflight findings, then stop for approval.
 
 After approval, write the approved unit, the planner result, and the preflight findings to `work-notes/<KEY>/plan.md`. Do not put patient names, identifiers, dates of birth, or resource contents in that file. Describe a reported problem by type and position.
@@ -38,18 +52,18 @@ After approval, write the approved unit, the planner result, and the preflight f
 
 Start only after the plan is approved and `work-notes/<KEY>/plan.md` exists.
 
-Follow [work-item-implementer.md](work-item-implementer.md) for that one unit. Do not commit, push, or open a pull request.
+Launch `work-item-implementer` with the work item key and the path `work-notes/<KEY>/plan.md`. Wait for it to finish. It must not commit, push, or open a pull request.
 
 ## Phase 3: Validate
 
-Follow [compliance-validator.md](compliance-validator.md) in postflight mode. Run the checks yourself. Do not accept the implementer's report as evidence.
+Launch a new `compliance-validator` agent in postflight mode. Give it the work item key, the path `work-notes/<KEY>/plan.md`, and the approved test command. Do not give it the implementer's report. Wait for its verdict.
 
 Return the validator verdict: ship, do not ship, or inconclusive.
 
 - ship: report the verdict and point to `work-notes/<KEY>/validate.md`. Stop. Do not commit, push, open a pull request, or write to Jira unless the user asks.
-- do not ship: return to Phase 2 only for the failed checks, still limited to the planned unit, then run Phase 3 again.
+- do not ship: launch a new `work-item-implementer` only for the failed checks, still limited to the planned unit, then launch a new postflight `compliance-validator`.
 - inconclusive: report the missing evidence and stop.
 
 ## Stop conditions
 
-Stop and report when the key is missing, the named file cannot be read, the failing test fails for a reason other than the one the work item gives, or the change would touch files outside the approved plan.
+Stop and report when the key is missing, the named file cannot be read, a launched agent reports that the failing test fails for a reason other than the one the work item gives, a launched agent would touch files outside the approved plan, or an independent agent cannot be launched.

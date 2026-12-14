@@ -26,8 +26,8 @@ Give each launched agent only what that phase needs:
 
 - The work item key
 - The path of its instruction file
-- `.cursor/skills/work-item-program/secrets-and-logging.mdc`
-- `.cursor/skills/work-item-program/phi-and-test-data.mdc`
+- `.cursor/rules/secrets-and-logging.mdc`
+- `.cursor/rules/phi-and-test-data.mdc`
 - The phase inputs listed below
 
 Do not give the postflight validator the implementer's report, and do not give any phase agent the coordinator's own conclusions.

@@ -37,4 +37,19 @@ describe('QuantityDisplay', () => {
     render(<QuantityDisplay value={{ value: 1.5, unit: 'mg' }} precision={2} />);
     expect(screen.getByText('1.50 mg')).toBeInTheDocument();
   });
+
+  test('Renders zero with a unit', () => {
+    render(<QuantityDisplay value={{ value: 0, unit: 'mg' }} />);
+    expect(screen.getByText('0 mg')).toBeInTheDocument();
+  });
+
+  test('Renders zero without a unit', () => {
+    render(<QuantityDisplay value={{ value: 0 }} />);
+    expect(screen.getByText('0')).toBeInTheDocument();
+  });
+
+  test('Renders zero with precision', () => {
+    render(<QuantityDisplay value={{ value: 0, unit: 'mg' }} precision={2} />);
+    expect(screen.getByText('0.00 mg')).toBeInTheDocument();
+  });
 });

@@ -61,7 +61,7 @@ Launch a new `compliance-validator` agent in postflight mode. Give it the work i
 Return the validator verdict: ship, do not ship, or inconclusive.
 
 - ship: report the verdict and point to `work-notes/<KEY>/validate.md`. Stop. Do not commit, push, open a pull request, or write to Jira unless the user asks.
-- do not ship: launch a new `work-item-implementer` only for the failed checks, still limited to the planned unit, then launch a new postflight `compliance-validator`.
+- do not ship: launch a new `work-item-implementer` only for the failed checks, still limited to the planned unit, then launch a new postflight `compliance-validator`. Stop after three failed correction attempts and report where the work stands.
 - inconclusive: report the missing evidence and stop.
 
 ## Stop conditions

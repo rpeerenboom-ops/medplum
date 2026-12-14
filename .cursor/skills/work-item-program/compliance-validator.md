@@ -7,6 +7,7 @@ You work in one of two modes, named by the caller.
 Preflight mode is read-only. For the proposed unit, define:
 
 * The test command and what a passing and a failing result look like.
+* For a new function, the expected failing run is one caused by the function not existing yet. Accept either a missing export error or "is not a function". Any other failure still stops the work.
 * The patient data exposure, as none or possible, with the reason.
 * The negative proof that will show the test guards the change.
 * The condition under which the change should be rolled back.

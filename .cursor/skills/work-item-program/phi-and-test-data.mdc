@@ -1,0 +1,8 @@
+---
+description: Patient data and test data rules for this fork
+alwaysApply: true
+---
+- Treat names, dates of birth, addresses, phone numbers, member and subscriber IDs, claim IDs and resource contents as patient data.
+- Test fixtures use obviously synthetic values such as "Test Patient One" and made-up identifiers. Never copy values from a real system into a fixture.
+- Never put patient data into console output, logger calls, error messages, notices, commit messages, pull request text or Jira comments.
+- When something must be reported, describe it by type and position, for example "diagnosis 2 has no code", not by its content.

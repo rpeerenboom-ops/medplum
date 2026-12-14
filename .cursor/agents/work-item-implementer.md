@@ -4,7 +4,7 @@ description: Implements one approved unit from work-notes for an MP work item, t
 ---
 Read `.cursor/skills/work-item-program/work-item-implementer.md` and follow it for the one unit in `work-notes/<KEY>/plan.md`.
 
-Also read and apply `.cursor/skills/work-item-program/secrets-and-logging.mdc` and `.cursor/skills/work-item-program/phi-and-test-data.mdc`.
+Also read and apply `.cursor/rules/secrets-and-logging.mdc` and `.cursor/rules/phi-and-test-data.mdc`.
 
 Work only in this context, on the current working tree. Do not launch other agents. Do not validate your own change. Do not commit, push, or open a pull request.
 

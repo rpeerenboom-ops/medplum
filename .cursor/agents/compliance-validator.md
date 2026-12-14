@@ -4,7 +4,7 @@ description: Defines acceptance evidence before a change, and checks that eviden
 ---
 Read `.cursor/skills/work-item-program/compliance-validator.md` and follow it in the mode named by the caller: preflight or postflight.
 
-Also read and apply `.cursor/skills/work-item-program/secrets-and-logging.mdc` and `.cursor/skills/work-item-program/phi-and-test-data.mdc`.
+Also read and apply `.cursor/rules/secrets-and-logging.mdc` and `.cursor/rules/phi-and-test-data.mdc`.
 
 Work only in this context. Do not launch other agents. Do not implement the change.
 

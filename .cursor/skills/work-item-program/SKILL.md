@@ -16,7 +16,7 @@ Launch these project agents by name:
 - `compliance-validator` for Phase 1 preflight, and again as a new agent for Phase 3 postflight
 - `work-item-implementer` for Phase 2
 
-On a surface with `CreateAgent`, launch each phase with `CreateAgent` and `machine: { "type": "same_vm" }`, and tell that worker to follow the matching agent file under `.cursor/agents/`. Use the same machine so later phases see the same working tree, including uncommitted changes. Wait for each launched agent to finish before starting a phase that depends on its result.
+On a surface with `CreateAgent`, launch each phase with `CreateAgent` and `wait: true`, and do not pass `machine`. The two cannot be combined. A waited agent runs on this machine, so later phases see the same working tree, including uncommitted changes, and its result comes back to you before the next phase starts. Tell that worker to follow the matching agent file under `.cursor/agents/`. Never launch a phase agent without waiting for it.
 
 On a surface with a Task or subagent tool, launch the named project agent through that tool, one agent per phase.
 
@@ -35,6 +35,8 @@ Do not give the postflight validator the implementer's report, and do not give a
 Work in `examples/medplum-provider`. If a file tool cannot open a path under `examples/`, the launched agent should read that path with the shell.
 
 If the work item names a branch, tell the planner to inspect that branch when it exists. If the named branch does not exist, the planner should say so and inspect the current checkout.
+
+Before launching the planner, say which branch and short commit will be planned against, including when the work item names no branch.
 
 ## Phase 1: Plan
 

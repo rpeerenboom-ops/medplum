@@ -72,6 +72,13 @@ export function buildClaimFromEncounter(args: BuildClaimArgs): Claim {
   };
 }
 
+export function getClaimReadinessIssues(claim: Claim): string[] {
+  if (!claim.item?.length) {
+    return ['Claim has no line items'];
+  }
+  return [];
+}
+
 export function getCptChargeItems(chargeItems: ChargeItem[], encounter: Reference<Encounter>): ClaimItem[] {
   const cptChargeItems = chargeItems.filter((item) => item.code?.coding?.some((coding) => coding.system === CPT));
   return cptChargeItems.map((chargeItem: ChargeItem, index: number) => {

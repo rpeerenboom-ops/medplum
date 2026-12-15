@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { WithId } from '@medplum/core';
 import { CPT, HTTP_HL7_ORG, createReference } from '@medplum/core';
-import type { ChargeItem, Condition, Coverage, Encounter, Patient, Practitioner } from '@medplum/fhirtypes';
+import type { ChargeItem, Claim, Condition, Coverage, Encounter, Patient, Practitioner } from '@medplum/fhirtypes';
 import { describe, expect, test } from 'vitest';
-import { buildClaimFromEncounter, getCptChargeItems } from './claims';
+import { buildClaimFromEncounter, getClaimReadinessIssues, getCptChargeItems } from './claims';
 
 describe('claims utils', () => {
   const patient: WithId<Patient> = { resourceType: 'Patient', id: 'patient-1' };
@@ -198,6 +198,57 @@ describe('claims utils', () => {
     test('omits diagnosis when there are no conditions', () => {
       const result = buildClaimFromEncounter({ patient, encounter, practitioner, chargeItems });
       expect(result.diagnosis).toBeUndefined();
+    });
+  });
+
+  describe('getClaimReadinessIssues', () => {
+    const draftClaim: Claim = {
+      resourceType: 'Claim',
+      status: 'draft',
+      type: { coding: [{ code: 'professional' }] },
+      use: 'claim',
+      patient: { reference: 'Patient/patient-1' },
+      created: '2020-01-01T00:00:00.000Z',
+      provider: { reference: 'Practitioner/practitioner-1' },
+      priority: { coding: [{ code: 'normal' }] },
+      insurance: [],
+    };
+
+    test('reports one issue when the claim has no line items', () => {
+      const missing = structuredClone(draftClaim);
+      const beforeMissing = structuredClone(missing);
+      const missingIssues = getClaimReadinessIssues(missing);
+      const missingIssuesAgain = getClaimReadinessIssues(missing);
+
+      expect(missingIssues).toEqual(['Claim has no line items']);
+      expect(missingIssuesAgain).toEqual(['Claim has no line items']);
+      expect(missingIssuesAgain).not.toBe(missingIssues);
+      expect(missing).toEqual(beforeMissing);
+
+      const empty: Claim = { ...structuredClone(draftClaim), item: [] };
+      const beforeEmpty = structuredClone(empty);
+      const emptyIssues = getClaimReadinessIssues(empty);
+      const emptyIssuesAgain = getClaimReadinessIssues(empty);
+
+      expect(emptyIssues).toEqual(['Claim has no line items']);
+      expect(emptyIssuesAgain).toEqual(['Claim has no line items']);
+      expect(emptyIssuesAgain).not.toBe(emptyIssues);
+      expect(empty).toEqual(beforeEmpty);
+    });
+
+    test('reports no issues when the claim has line items', () => {
+      const withItems: Claim = {
+        ...structuredClone(draftClaim),
+        item: [{ sequence: 1, productOrService: { text: 'Visit' } }],
+      };
+      const before = structuredClone(withItems);
+      const issues = getClaimReadinessIssues(withItems);
+      const issuesAgain = getClaimReadinessIssues(withItems);
+
+      expect(issues).toEqual([]);
+      expect(issuesAgain).toEqual([]);
+      expect(issuesAgain).not.toBe(issues);
+      expect(withItems).toEqual(before);
     });
   });
 });

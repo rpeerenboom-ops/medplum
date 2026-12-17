@@ -4,7 +4,7 @@ import type { WithId } from '@medplum/core';
 import { CPT, HTTP_HL7_ORG, createReference } from '@medplum/core';
 import type { ChargeItem, Condition, Coverage, Encounter, Patient, Practitioner } from '@medplum/fhirtypes';
 import { describe, expect, test } from 'vitest';
-import { buildClaimFromEncounter, getCptChargeItems } from './claims';
+import { buildClaimFromEncounter, getClaimReadinessIssues, getCptChargeItems } from './claims';
 
 describe('claims utils', () => {
   const patient: WithId<Patient> = { resourceType: 'Patient', id: 'patient-1' };
@@ -198,6 +198,30 @@ describe('claims utils', () => {
     test('omits diagnosis when there are no conditions', () => {
       const result = buildClaimFromEncounter({ patient, encounter, practitioner, chargeItems });
       expect(result.diagnosis).toBeUndefined();
+    });
+  });
+
+  describe('getClaimReadinessIssues', () => {
+    test('reports each diagnosis with an empty coding list by position', () => {
+      const conditions: Condition[] = [
+        {
+          resourceType: 'Condition',
+          id: 'condition-1',
+          subject: { reference: 'Patient/patient-1' },
+          code: { coding: [{ system: `${HTTP_HL7_ORG}/fhir/sid/icd-10-cm`, code: 'R51' }] },
+        },
+        {
+          resourceType: 'Condition',
+          id: 'condition-2',
+          subject: { reference: 'Patient/patient-1' },
+        },
+      ];
+
+      const claim = buildClaimFromEncounter({ patient, encounter, practitioner, chargeItems, conditions });
+      expect(getClaimReadinessIssues(claim)).toEqual(['diagnosis 2 has no code']);
+
+      const claimWithoutConditions = buildClaimFromEncounter({ patient, encounter, practitioner, chargeItems });
+      expect(getClaimReadinessIssues(claimWithoutConditions)).toEqual([]);
     });
   });
 });

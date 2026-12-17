@@ -95,6 +95,17 @@ export function getCptChargeItems(chargeItems: ChargeItem[], encounter: Referenc
   });
 }
 
+export function getClaimReadinessIssues(claim: Claim): string[] {
+  const issues: string[] = [];
+  for (const [index, diagnosis] of claim.diagnosis?.entries() ?? []) {
+    const coding = diagnosis.diagnosisCodeableConcept?.coding;
+    if (!coding?.length) {
+      issues.push(`diagnosis ${index + 1} has no code`);
+    }
+  }
+  return issues;
+}
+
 export function createDiagnosisArray(conditions: Condition[]): ClaimDiagnosis[] {
   return conditions.map((condition, index) => {
     const icd10Coding = condition.code?.coding?.find((c) => c.system === `${HTTP_HL7_ORG}/fhir/sid/icd-10-cm`);

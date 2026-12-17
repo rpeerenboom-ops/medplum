@@ -1,0 +1,23 @@
+{
+  "name": "idempotent-observation-search-rerun",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Approach A (rerun): Subscription bot that idempotently upserts Observations via search-then-create/update",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest watch"
+  },
+  "devDependencies": {
+    "@medplum/core": "5.2.18",
+    "@medplum/definitions": "5.2.18",
+    "@medplum/fhirtypes": "5.2.18",
+    "@medplum/mock": "5.2.18",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.2.0"
+  }
+}

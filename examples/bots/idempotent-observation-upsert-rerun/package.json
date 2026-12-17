@@ -1,0 +1,28 @@
+{
+  "name": "idempotent-observation-upsert-rerun",
+  "version": "5.2.18",
+  "private": true,
+  "description": "Approach C: idempotent Observation bot via upsertResource (identifier search query)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest watch"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "singleQuote": true,
+    "trailingComma": "es5"
+  },
+  "devDependencies": {
+    "@medplum/core": "5.2.18",
+    "@medplum/definitions": "5.2.18",
+    "@medplum/fhirtypes": "5.2.18",
+    "@medplum/mock": "5.2.18",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.2.0"
+  }
+}
